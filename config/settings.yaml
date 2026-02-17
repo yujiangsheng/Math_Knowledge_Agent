@@ -1,0 +1,121 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║  Math Knowledge Agent — 全局配置文件                        ║
+# ║                                                            ║
+# ║  可验证 · 可追溯 · 可控的数学推理工作流系统                  ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+# ── LLM 大语言模型配置 ────────────────────────────────────────
+# LLM 在本系统中只负责调度（分类、规划、审查）和解释（自然语言输出），
+# 不参与实际数学计算。可完全关闭（--no-llm 模式）。
+llm:
+  # 后端类型: "openai" (云端), "local" (Ollama 本地), "azure"
+  provider: "local"
+
+  # 模型名称（Ollama: qwen2.5:7b-instruct, 云端: gpt-4o）
+  model: "qwen2.5:7b-instruct"
+
+  # API 地址（Ollama 默认端口 11434，通过 /v1 兼容 OpenAI 格式）
+  base_url: "http://localhost:11434/v1"
+
+  # API Key（Ollama 可填任意值，OpenAI 需要真实 key）
+  api_key: "ollama"
+
+  # 生成温度（越低越确定，数学推理建议 0.1~0.3）
+  temperature: 0.1
+
+  # 单次最大生成 token 数
+  max_tokens: 4096
+
+  # ── 如需切换为 OpenAI，取消以下注释 ──
+  # provider: "openai"
+  # model: "gpt-4o"
+  # base_url: null
+  # api_key: null
+  # 并设置环境变量: export OPENAI_API_KEY="sk-..."
+
+# ── 智能体配置 ────────────────────────────────────────────────
+agent:
+  # 验证失败后最大重试次数（Critic 触发回溯重试）
+  max_retries: 3
+
+  # 单次解题的最大步骤数（防止无限循环）
+  max_steps: 20
+
+  # 单步工具执行超时（秒）
+  tool_timeout: 30
+
+# ── 验证器配置 ────────────────────────────────────────────────
+# 验证器是数学系统的灵魂，确保计算结果的正确性。
+verifier:
+  # 随机点检验的采样数量（越多越可靠，但越慢）
+  random_points: 20
+
+  # 数值交叉验证的容差（SymPy vs mpmath 比对时允许的误差）
+  numerical_tolerance: 1e-10
+
+  # mpmath 高精度计算的小数位数
+  high_precision_dps: 50
+
+  # 各验证策略的开关（可按需关闭某些策略加速）
+  strategies:
+    substitution: true           # 代入校验（方程解代回原式）
+    symbolic_equivalence: true   # 符号等价（simplify(lhs-rhs)==0）
+    random_point: true           # 随机点检验（采样数值比较）
+    bounds_check: true           # 边界检查（概率∈[0,1]、方差≥0）
+    numerical_cross: true        # 数值交叉验证（多引擎比对）
+
+# ── 工具配置 ──────────────────────────────────────────────────
+tools:
+  # CAS 后端: "sympy"（目前仅支持 SymPy）
+  cas_backend: "sympy"
+
+  # 是否启用 Lean 4 形式化验证（需本地安装 Lean 4 + Mathlib）
+  lean_enabled: true
+
+  # 是否允许近似结果（如数值积分、蒙特卡洛）
+  allow_approximate: true
+
+  # 数值结果的默认有效位数
+  default_precision: 15
+
+# ── 知识库配置 ────────────────────────────────────────────────
+# 知识库实现了"越用越聪明"的演化学习。
+knowledge:
+  # 是否启用知识积累
+  enabled: true
+
+  # 知识库存储目录（null = 默认 ~/.math_agent/knowledge/）
+  kb_dir: null
+
+  # 经验库存储目录（null = 默认 ~/.math_agent/experience/）
+  experience_dir: null
+
+  # 最低存储置信度（低于此阈值的结果不存入知识库）
+  min_store_confidence: 0.3
+
+# ── RAG 检索配置 ──────────────────────────────────────────────
+# 本地知识不足时，自动从互联网搜索补充上下文。
+rag:
+  # 是否启用 RAG 检索
+  enabled: true
+
+  # 知识充分性阈值（低于此值触发 Web 搜索回退）
+  sufficiency_threshold: 0.5
+
+  # Web 搜索引擎: "duckduckgo"（免费）, "google"（需 API Key）
+  web_search_provider: "duckduckgo"
+
+  # Google Custom Search API（可选）
+  google_api_key: null
+  google_cx: null
+
+# ── 输出配置 ──────────────────────────────────────────────────
+output:
+  # 是否在最终答案中显示验证报告
+  show_verification: true
+
+  # 是否显示中间解题步骤
+  show_steps: true
+
+  # 输出语言: "zh"（中文）, "en"（英文）
+  language: "zh"

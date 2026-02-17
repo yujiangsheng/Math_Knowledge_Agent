@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "math-knowledge-agent"
+version = "0.1.0"
+description = "可验证、可追溯、可控的数学推理工作流系统 | Verifiable, traceable, controllable math reasoning agent"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+keywords = ["math", "agent", "sympy", "verification", "reasoning", "CAS", "knowledge"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+authors = [
+    {name = "Jiangsheng Yu"}
+]
+maintainers = [
+    {name = "Jiangsheng Yu"}
+]
+dependencies = [
+    "sympy>=1.12",
+    "mpmath>=1.3",
+    "numpy>=1.24",
+    "openai>=1.0",
+    "pydantic>=2.0",
+    "pyyaml>=6.0",
+    "rich>=13.0",
+    "tenacity>=8.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.21",
+]
+web = [
+    "duckduckgo-search>=4.0",
+]
+
+[project.scripts]
+math-agent = "math_agent.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
